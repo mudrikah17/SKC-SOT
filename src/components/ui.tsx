@@ -1,0 +1,9 @@
+import {useState,type ButtonHTMLAttributes,type InputHTMLAttributes,type ReactNode} from 'react';
+export function Toolbar({children,className=''}:{children:ReactNode;className?:string}){return <div className={`toolbar ${className}`}>{children}</div>}
+export function Button({tone='primary',...props}:{tone?:'primary'|'secondary'|'quiet'}&ButtonHTMLAttributes<HTMLButtonElement>){return <button className={`button ${tone}`} {...props}/>}
+export function Field(props:InputHTMLAttributes<HTMLInputElement>&{label:string}){const {label,id,...rest}=props;return <label className="field" htmlFor={id}><span>{label}</span><input id={id} {...rest}/></label>}
+export function parseRupiahInput(value:string){const text=value.replace(/\s|Rp/gi,'');if(!text)return '';const normalized=text.includes(',')?text.replaceAll('.','').replace(',','.'):text.replaceAll('.','');const amount=Number(normalized);return Number.isFinite(amount)?String(Math.round(amount)):''}
+export function CurrencyField({label,id,value,onChange}:{label:string;id?:string;value:string;onChange:(value:string)=>void}){const[focused,setFocused]=useState(false);const display=focused||!value?value:`Rp ${new Intl.NumberFormat('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0)}`;return <label className="field" htmlFor={id}><span>{label}</span><input id={id} type="text" inputMode="decimal" value={display} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} onChange={e=>onChange(parseRupiahInput(e.target.value))}/></label>}
+export function Card({children,className=''}:{children:ReactNode;className?:string}){return <section className={`card ${className}`}>{children}</section>}
+export function Badge({children}:{children:ReactNode}){return <span className="badge">{children}</span>}
+export function Toast({children}:{children:ReactNode}){return <div className="toast">✓ {children}</div>}
