@@ -1,0 +1,3376 @@
+{
+  "info": {
+    "_postman_id": "b9bfca99-f095-4cfc-a5ad-714e935c62fd",
+    "name": "SKC-SOT API Collection",
+    "description": "Disusun dari route aktual backend/src/app.js dan backend/src/routes. Gunakan database pengujian; request transaksi mengubah data. Tidak ada kredensial rahasia. Export JSON tersedia, endpoint import tidak tersedia.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customer_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "product_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sale_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "purchase_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "supplier_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "purchase_item_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "account_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "to_account_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "expense_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "login_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "login_password",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Kesehatan",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/health"
+            },
+            "description": "Route aktual backend/src/routes. "
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Autentikasi & Peran",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{login_email}}\",\n  \"password\": \"{{login_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login sukses dan token tersimpan',()=>{pm.response.to.have.status(200);pm.response.to.be.json;const j=pm.response.json();pm.expect(j.success).to.eql(true);pm.expect(j.data).to.have.property('accessToken');pm.collectionVariables.set('token',j.data.accessToken);pm.collectionVariables.set('user_id',j.data.user.id);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profil saya",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar role (Admin Utama)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/logout"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validasi login kosong (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"\",\"password\":\"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Kasus negatif tanpa kredensial."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login ditolak',()=>{pm.response.to.have.status(401);pm.response.to.be.json;const j=pm.response.json();pm.expect(j.success).to.eql(false);pm.expect(j.error.code).to.eql('UNAUTHORIZED');});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pengguna & Role",
+      "item": [
+        {
+          "name": "Daftar pengguna",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pengguna dibuat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pengguna Uji\",\n  \"email\": \"user-uji@example.invalid\",\n  \"role\": \"Admin Operasional\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail pengguna",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{user_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perbarui pengguna",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{user_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pengguna Uji Update\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nonaktifkan pengguna",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{user_id}}/disable"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aktifkan pengguna",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{user_id}}/enable"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Ringkasan dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/dashboard/summary"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aktivitas terbaru",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/dashboard/activities"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Master Produk",
+      "item": [
+        {
+          "name": "Daftar Produk",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/products?page=1&limit=20"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail Produk",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/products/{{product_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Produk dibuat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/products"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PM-POSTMAN-01\",\n  \"name\": \"Produk Uji\",\n  \"unit\": \"unit\",\n  \"minimum\": 1,\n  \"buyPrice\": 10000,\n  \"sellPrice\": 15000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perbarui Produk",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/products/{{product_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sellPrice\": 15000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Arsipkan Produk",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/products/{{product_id}}/archive"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Master Pelanggan",
+      "item": [
+        {
+          "name": "Daftar Pelanggan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/customers?page=1&limit=20"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail Pelanggan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/customers/{{customer_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pelanggan dibuat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/customers"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pelanggan Uji\",\n  \"email\": \"customer@example.invalid\",\n  \"phone\": \"0800000000\",\n  \"address\": \"Alamat Uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perbarui Pelanggan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/customers/{{customer_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pelanggan Uji Update\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Arsipkan Pelanggan",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/customers/{{customer_id}}/archive"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Master Pemasok",
+      "item": [
+        {
+          "name": "Daftar Pemasok",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/suppliers?page=1&limit=20"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail Pemasok",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/suppliers/{{supplier_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pemasok dibuat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/suppliers"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pemasok Uji\",\n  \"email\": \"supplier@example.invalid\",\n  \"phone\": \"0800000001\",\n  \"address\": \"Alamat Uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perbarui Pemasok",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/suppliers/{{supplier_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pemasok Uji Update\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Arsipkan Pemasok",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/suppliers/{{supplier_id}}/archive"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pembelian & Penerimaan",
+      "item": [
+        {
+          "name": "Daftar pembelian",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchases?page=1&limit=20"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat draf pembelian",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchases"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierId\": \"{{supplier_id}}\",\n  \"date\": \"2026-12-11\",\n  \"lines\": [\n    {\n      \"productId\": \"{{product_id}}\",\n      \"quantity\": 2,\n      \"unitPrice\": 10000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail pembelian",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchases/{{purchase_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perbarui draf pembelian",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchases/{{purchase_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-11\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Konfirmasi pembelian",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchases/{{purchase_id}}/confirm"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Terima barang",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchases/{{purchase_id}}/receipts"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-11\",\n  \"items\": [\n    {\n      \"purchaseItemId\": \"{{purchase_item_id}}\",\n      \"arrivedQuantity\": 2,\n      \"damagedQuantity\": 0,\n      \"note\": \"Uji penerimaan\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Batalkan pembelian",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchases/{{purchase_id}}/cancel"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Persediaan",
+      "item": [
+        {
+          "name": "Ringkasan stok",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/inventory/summary"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mutasi stok",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/inventory/movements?page=1&limit=20"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kartu stok produk",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/inventory/products/{{product_id}}/card"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Penyesuaian stok",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/inventory/adjustments"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{product_id}}\",\n  \"date\": \"2026-12-11\",\n  \"quantity\": 1,\n  \"reason\": \"Penyesuaian uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Penjualan, Invoice & Surat Jalan",
+      "item": [
+        {
+          "name": "Daftar penjualan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sales?page=1&limit=20"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat draf penjualan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sales"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customer_id}}\",\n  \"date\": \"2026-12-11\",\n  \"dueDate\": \"2027-01-11\",\n  \"discount\": 0,\n  \"lines\": [\n    {\n      \"productId\": \"{{product_id}}\",\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail penjualan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sales/{{sale_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perbarui draf penjualan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sales/{{sale_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"discount\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Konfirmasi pengiriman",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sales/{{sale_id}}/confirm"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invoice & surat jalan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sales/{{sale_id}}/documents"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Batalkan penjualan",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sales/{{sale_id}}/cancel"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Penagihan & Pembayaran",
+      "item": [
+        {
+          "name": "Daftar piutang",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing?page=1&limit=20"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Riwayat pembayaran penjualan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sales/{{sale_id}}/payments"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Terima pembayaran",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sales/{{sale_id}}/payments"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{account_id}}\",\n  \"date\": \"2026-12-11\",\n  \"amount\": 15000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Riwayat pembayaran pembelian",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchases/{{purchase_id}}/payments"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bayar pemasok",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchases/{{purchase_id}}/payments"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{account_id}}\",\n  \"date\": \"2026-12-11\",\n  \"amount\": 20000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kas, Bank & Biaya",
+      "item": [
+        {
+          "name": "Daftar akun",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cash-accounts"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat akun",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cash-accounts"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Akun Uji\",\n  \"type\": \"cash\",\n  \"openingBalance\": 100000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail akun",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cash-accounts/{{account_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perbarui akun",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cash-accounts/{{account_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Akun Uji Update\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mutasi kas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cash-transactions?page=1&limit=20"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Catat mutasi manual",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cash-transactions"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{account_id}}\",\n  \"date\": \"2026-12-11\",\n  \"direction\": \"in\",\n  \"amount\": 10000,\n  \"category\": \"Penerimaan uji\",\n  \"description\": \"Mutasi uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Transfer antar akun",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/cash-transactions/transfers"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromAccountId\": \"{{account_id}}\",\n  \"toAccountId\": \"{{to_account_id}}\",\n  \"date\": \"2026-12-11\",\n  \"amount\": 1000,\n  \"description\": \"Transfer uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kategori biaya",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/expense-categories"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat kategori biaya",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/expense-categories"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kategori Uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar biaya",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/expenses?page=1&limit=20"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat draf biaya",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/expenses"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-11\",\n  \"category\": \"Operasional\",\n  \"amount\": 10000,\n  \"note\": \"Biaya uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail biaya",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/expenses/{{expense_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perbarui draf biaya",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/expenses/{{expense_id}}"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Biaya uji update\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Posting biaya",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/expenses/{{expense_id}}/post"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{account_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Batalkan biaya",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/expenses/{{expense_id}}/cancel"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Laporan",
+      "item": [
+        {
+          "name": "Laporan sales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reports/sales?from=2026-12-01&to=2026-12-31&page=1&limit=100"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Laporan purchases",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reports/purchases?from=2026-12-01&to=2026-12-31&page=1&limit=100"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Laporan inventory",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reports/inventory?from=2026-12-01&to=2026-12-31&page=1&limit=100"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Laporan expenses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reports/expenses?from=2026-12-01&to=2026-12-31&page=1&limit=100"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Laporan cash-flow",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reports/cash-flow?from=2026-12-01&to=2026-12-31&page=1&limit=100"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Laporan receivables",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reports/receivables?from=2026-12-01&to=2026-12-31&page=1&limit=100"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Laporan payables",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reports/payables?from=2026-12-01&to=2026-12-31&page=1&limit=100"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Laporan gross-profit",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reports/gross-profit?from=2026-12-01&to=2026-12-31&page=1&limit=100"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pengaturan & Ekspor JSON",
+      "item": [
+        {
+          "name": "Lihat pengaturan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/settings"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perbarui pengaturan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/settings"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"defaultTaxRate\": 0,\n  \"preferences\": {\n    \"compactTables\": false,\n    \"dateStyle\": \"iso\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ekspor data bisnis JSON",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/settings/export"
+            },
+            "description": "Route aktual backend/src/routes. ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status sukses',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "pm.test('Response JSON',()=>pm.response.to.be.json);",
+                  "const j=pm.response.json();",
+                  "pm.test('Struktur envelope',()=>{pm.expect(j).to.have.property('success');pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('data');});",
+                  "if(j.success&&j.data&&j.data.id){const n=pm.info.requestName.toLowerCase();if(n.includes('pengguna dibuat'))pm.collectionVariables.set('user_id',j.data.id);if(n.includes('pelanggan dibuat'))pm.collectionVariables.set('customer_id',j.data.id);if(n.includes('produk dibuat'))pm.collectionVariables.set('product_id',j.data.id);if(n.includes('draf penjualan'))pm.collectionVariables.set('sale_id',j.data.id);if(n.includes('draf pembelian'))pm.collectionVariables.set('purchase_id',j.data.id);}",
+                  "if(pm.response.code>=400)pm.test('Error memiliki kode',()=>pm.expect(j.error).to.have.property('code'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

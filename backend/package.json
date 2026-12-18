@@ -1,0 +1,25 @@
+﻿{
+    "name":  "skc-backend",
+    "version":  "0.1.0",
+    "private":  true,
+    "type":  "module",
+    "engines":  {
+                    "node":  "\u003e=22.9"
+                },
+    "scripts":  {
+                    "start":  "node --env-file-if-exists=.env src/server.js",
+                    "dev":  "node --watch --env-file-if-exists=.env src/server.js",
+                    "test":  "node --test",
+                    "check":  "node --check src/server.js \u0026\u0026 node --check src/app.js \u0026\u0026 node --check src/config/env.js \u0026\u0026 node --check src/config/database.js \u0026\u0026 node --check src/middleware/requestId.js \u0026\u0026 node --check src/middleware/errors.js \u0026\u0026 node --check src/routes/health.js \u0026\u0026 node --check src/utils/response.js \u0026\u0026 node --check src/utils/lifecycle.js \u0026\u0026 node --check src/services/authService.js \u0026\u0026 node --check src/services/usersService.js \u0026\u0026 node --check src/services/dashboardService.js \u0026\u0026 node --check src/repositories/authRepository.js \u0026\u0026 node --check src/repositories/usersRepository.js \u0026\u0026 node --check src/repositories/dashboardRepository.js \u0026\u0026 node --check src/controllers/usersController.js \u0026\u0026 node --check src/routes/auth.js \u0026\u0026 node --check src/routes/users.js \u0026\u0026 node --check src/routes/dashboard.js \u0026\u0026 node --check src/middleware/auth.js \u0026\u0026 node --check src/utils/errors.js \u0026\u0026 node --check src/utils/password.js \u0026\u0026 node --check src/utils/tokens.js \u0026\u0026 node --check src/controllers/authController.js \u0026\u0026 node --check src/controllers/dashboardController.js \u0026\u0026 node --check src/controllers/usersController.js \u0026\u0026 node --check scripts/provision-user.js",
+                    "provision-user":  "node --env-file-if-exists=.env scripts/provision-user.js"
+                },
+    "dependencies":  {
+                         "argon2":  "^0.45.2",
+                         "express":  "^5.1.0",
+                         "jose":  "^6.3.0",
+                         "mysql2":  "^3.14.4"
+                     },
+    "allowScripts":  {
+                         "argon2@0.45.2":  true
+                     }
+}

@@ -255,3 +255,9 @@ Format pembaruan: sprint/ID tugas; status; file penting; pemeriksaan dan hasil; 
 - Saran untuk review akhir (belum diimplementasikan): pecah bundle besar per modul; jalankan pemeriksaan visual desktop/ponsel dan pembaca layar di browser; terapkan preferensi akun pribadi (kepadatan tabel/format tanggal) secara konsisten ke seluruh halaman.
 - Cara mencoba: `npm.cmd run dev`, lalu buka `http://localhost:5173`. Akun awal tiap peran tercantum pada ringkasan hasil Sprint; setiap akun seed memakai kata sandi uji fiktif `SKC!2026`.
 - Status: menunggu review akhir pengguna.
+
+### Verifikasi ulang Sprint 1 — 7 Desember 2026
+- Prompt eksekusi ini mengizinkan Sprint 1 saja. Audit menemukan FND-01 sampai FND-05 sudah tersedia dalam implementasi SKC schema v8; tidak ada fondasi yang diinisialisasi ulang dan modul sprint lanjutan tidak diubah.
+- Typecheck: `npm.cmd run typecheck` lulus. Tes: `npm.cmd test` lulus, 38/38 tes pada 12 berkas. Build: `npm.cmd run build` lulus; bundle JS 756.65 kB dan Vite memberi peringatan chunk >500 kB.
+- Bukti yang tercakup: selector dashboard, persistensi/migrasi/reload storage, credentials lokal, dan access matrix memiliki tes. Tidak tersedia browser interaktif pada sesi ini; login/logout klik nyata, preview visual desktop/ponsel, cetak, dan ekspor unduhan tidak diuji manual pada verifikasi ini.
+- Sprint 1 siap direview; catatan ini bukan persetujuan Sprint 2. Berhenti menunggu review pengguna.
